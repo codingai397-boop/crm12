@@ -1,0 +1,6 @@
+{
+  "name": "Bauhaus Construct Manager",
+  "description": "Business management and bookkeeping tool for interiors, construction, and real estate, featuring AI invoice extraction.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
