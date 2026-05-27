@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    
+    // We get role from the user document, fallback to false
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+    }
+
+    // Default: Users might see stuff too, or we can just allow read to isSignedIn
+    function isUser() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isValidId(id) {
+       return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin(); // only admin can list all users
+      // Users can be created by admin or self-registered?
+      // During registration we could allow create if userId == auth.uid
+      allow create: if isSignedIn() && request.auth.uid == userId && incoming().keys().hasAll(['email', 'role', 'name']) && incoming().email == request.auth.token.email;
+      allow update: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if isUser() || isAdmin();
+      allow create, update, delete: if isAdmin() || isUser();
+    }
+
+    match /projects/{projectId} {
+      allow read: if isUser() || isAdmin();
+      allow create: if (isAdmin() || isUser()) && incoming().keys().hasAll(['name', 'type', 'status', 'progress', 'budget', 'spent', 'location']);
+      allow update: if (isAdmin() || isUser());
+      allow delete: if isAdmin();
+      
+      match /logs/{logId} {
+        allow read: if isUser() || isAdmin();
+        allow create, update, delete: if isUser() || isAdmin();
+      }
+
+      match /documents/{docId} {
+        // ProjectDocument
+        allow read: if isUser() || isAdmin();
+        allow create, update, delete: if isUser() || isAdmin();
+      }
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if isUser() || isAdmin();
+      allow create, update, delete: if isUser() || isAdmin();
+    }
+
+    match /leads/{leadId} {
+      allow read: if isUser() || isAdmin();
+      allow create, update, delete: if isUser() || isAdmin();
+      
+      match /comments/{commentId} {
+        allow read: if isUser() || isAdmin();
+        allow create, update, delete: if isUser() || isAdmin();
+      }
+    }
+
+    match /logs/{logId} {
+      allow read: if isUser() || isAdmin();
+      allow create: if isUser() || isAdmin(); // system logs
+      allow update, delete: if isAdmin();
+    }
+
+    match /expenditures/{expenditureId} {
+      allow read: if isUser() || isAdmin();
+      allow create, update, delete: if isUser() || isAdmin();
+    }
+  }
+}

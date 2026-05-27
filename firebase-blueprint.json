@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Vendor profiles",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["name", "contactNumber", "category"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile and role",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "name": { "type": "string" }
+      },
+      "required": ["email", "role", "name"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Construction/Interior Projects",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "progress": { "type": "number" },
+        "budget": { "type": "number" },
+        "spent": { "type": "number" },
+        "location": { "type": "string" },
+        "assignedUserId": { "type": "string" }
+      },
+      "required": ["name", "type", "status", "progress", "budget", "spent", "location"]
+    },
+    "ProjectLog": {
+      "title": "ProjectLog",
+      "description": "Activity logs for a Project",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "author": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "addedExpenditure": { "type": "number" }
+      },
+      "required": ["text", "author", "timestamp"]
+    },
+    "ProjectDocument": {
+       "title": "ProjectDocument",
+       "type": "object",
+       "properties": {
+         "id": { "type": "string" },
+         "name": { "type": "string" },
+         "fileType": { "type": "string" },
+         "uploadedAt": { "type": "string" },
+         "uploadedBy": { "type": "string" },
+         "data": { "type": "string" }
+       },
+       "required": ["name", "fileType", "uploadedAt", "uploadedBy", "data"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Invoices",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "projectId": { "type": "string" },
+        "payee": { "type": "string" },
+        "amountPaid": { "type": "number" },
+        "date": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "status": { "type": "string" },
+        "taxFiled": { "type": "boolean" },
+        "vendorId": { "type": "string" },
+        "documentUrl": { "type": "string" },
+        "rawText": { "type": "string" },
+        "detailedNotes": { "type": "string" }
+      },
+      "required": ["projectId", "payee", "amountPaid", "date", "description", "category", "status"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Leads",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "contact": { "type": "string" },
+        "location": { "type": "string" },
+        "interestLevel": { "type": "string" },
+        "notes": { "type": "string" },
+        "assignedUserId": { "type": "string" }
+      },
+      "required": ["name", "contact", "location", "interestLevel", "notes"]
+    },
+    "LeadComment": {
+        "title": "LeadComment",
+        "type": "object",
+        "description": "Lead comment",
+        "properties": {
+           "id": { "type": "string" },
+           "text": { "type": "string" },
+           "author": { "type": "string" },
+           "timestamp": { "type": "string" },
+           "relatedProjectId": { "type": "string" }
+        },
+        "required": ["text", "author", "timestamp"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "System activity logs",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["userId", "action", "details", "timestamp", "userName"]
+    },
+    "Expenditure": {
+      "title": "Expenditure",
+      "description": "Expenditures",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "amount": { "type": "number" },
+        "purpose": { "type": "string" },
+        "paidTo": { "type": "string" },
+        "projectId": { "type": "string" },
+        "vendorId": { "type": "string" },
+        "personName": { "type": "string" },
+        "attachmentData": { "type": "string" },
+        "date": { "type": "string" },
+        "category": { "type": "string" },
+        "taxFiled": { "type": "boolean" }
+      },
+      "required": ["amount", "purpose", "paidTo", "projectId", "personName", "date"]
+    }
+  },
+  "firestore": {
+    "/vendors/{vendorId}": {
+      "schema": { "$ref": "Vendor" },
+      "description": "Vendor records"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "User profiles"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "Project" },
+      "description": "Project records"
+    },
+    "/projects/{projectId}/logs/{logId}": {
+      "schema": { "$ref": "ProjectLog" },
+      "description": "Project logs"
+    },
+    "/projects/{projectId}/documents/{docId}": {
+      "schema": { "$ref": "ProjectDocument" },
+      "description": "Project documents"
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "Invoice" },
+      "description": "Invoice records"
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "Lead" },
+      "description": "Lead records"
+    },
+    "/leads/{leadId}/comments/{commentId}": {
+      "schema": { "$ref": "LeadComment" },
+      "description": "Lead Comments"
+    },
+    "/logs/{logId}": {
+      "schema": { "$ref": "ActivityLog" },
+      "description": "System activity logs"
+    },
+    "/expenditures/{expenditureId}": {
+      "schema": { "$ref": "Expenditure" },
+      "description": "Expenditure records"
+    }
+  }
+}

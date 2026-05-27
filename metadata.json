@@ -1,0 +1,6 @@
+{
+  "name": "Secure Gateway",
+  "description": "Internal authentication portal with security-hardened authentication rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
